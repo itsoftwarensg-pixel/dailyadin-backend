@@ -7,6 +7,12 @@ use PHPUnit\Framework\TestCase;
 
 class HtmlSanitizerTest extends TestCase
 {
+    public function test_it_preserves_bengali_text(): void
+    {
+        $html = (new HtmlSanitizer())->sanitize('<p>বাংলাদেশের সংবাদ</p>');
+        $this->assertStringContainsString('বাংলাদেশের সংবাদ', html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
+
     public function test_it_removes_script_svg_event_handlers_and_javascript_urls(): void
     {
         $html = (new HtmlSanitizer())->sanitize('<p onclick="alert(1)">News</p><script>alert(1)</script><svg onload="alert(1)"></svg><a href="javascript:alert(1)">bad</a><img src="javascript:alert(1)">');

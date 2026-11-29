@@ -18,7 +18,7 @@ class HtmlSanitizer
 
         $document = new DOMDocument();
         libxml_use_internal_errors(true);
-        $document->loadHTML('<div id="daily-adin-content">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $document->loadHTML('<?xml encoding="UTF-8"><div id="daily-adin-content">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
         $root = $document->getElementById('daily-adin-content');
         if (!$root) return '';
