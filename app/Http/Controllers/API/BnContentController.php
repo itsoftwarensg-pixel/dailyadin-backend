@@ -28,18 +28,31 @@ class BnContentController extends Controller
             ->where('show_content', 1)
             ->findOrFail($id);
 
-        // One atomic write prevents a read/write race and reduces database load
-        // during traffic spikes on a popular article.
-        rescue(fn () => DB::statement(
-            'INSERT INTO bn_total_hits (bn_content_id, total_hits) VALUES (?, 1) '
-            . 'ON DUPLICATE KEY UPDATE total_hits = total_hits + 1',
-            [$content->id]
-        ));
+        if ($request->query('count_view') !== '0') rescue(fn () => $this->incrementView($content->id));
 
         return response()->json([
             'success' => true,
             'data' => new BnContentResource($content),
         ]);
+    }
+
+    public function recordView($id)
+    {
+        $this->incrementView($id);
+        return response()->noContent();
+    }
+
+    private function incrementView($id): void
+    {
+        DB::transaction(function () use ($id) {
+            BnContent::where('show_content', 1)->lockForUpdate()->findOrFail($id);
+            $hit = DB::table('bn_total_hits')->where('bn_content_id', $id)->first();
+            if ($hit) {
+                DB::table('bn_total_hits')->where('id', $hit->id)->increment('total_hits');
+            } else {
+                DB::table('bn_total_hits')->insert(['bn_content_id' => $id, 'total_hits' => 1]);
+            }
+        });
     }
 
     /**

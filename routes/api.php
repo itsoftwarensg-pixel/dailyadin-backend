@@ -78,6 +78,7 @@ Route::prefix('v1')->middleware('restrict_domain')->group(function () {
     Route::get('/contents', [BnContentController::class, 'getContents']);
     Route::get('/contents/latest-popular', [BnHomeController::class, 'getLatestOrPopular']);
     Route::get('/contents/{id}', [BnContentController::class, 'getContent']);
+    Route::post('/contents/{id}/view', [BnContentController::class, 'recordView']);
     Route::get('/home', [BnHomeController::class, 'index']);
 
     // Photo Gallery
