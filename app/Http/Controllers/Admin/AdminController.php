@@ -17,22 +17,35 @@ use App\Models\Writer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 
 class AdminController extends Controller
 {
     public function dashboard() {
+        $today = Carbon::today();
+        $counts = Cache::remember('admin:dashboard:counts:'.$today->toDateString(), 30, function () use ($today) {
+            return $this->dashboardCounts($today);
+        });
+
+        return view('admin.dashboard.index', $counts);
+    }
+
+    private function dashboardCounts(Carbon $today): array
+    {
         $totalContentCount = BnContent::query()->where('show_content', StatusEnum::ACTIVE->value)->count();
         $totalCategoryCount = BnCategory::query()->where('status', StatusEnum::ACTIVE->value)->count();
         $totalSubCategoryCount = BnSubCategory::query()->where('status', StatusEnum::ACTIVE->value)->count();
         $totalSpecialCategoryCount = BnSpecialCategory::query()->where('status', StatusEnum::ACTIVE->value)->count();
-        $totalUploadTodayCount = BnContent::whereDate('created_at', Carbon::today())->count();
+        $totalUploadTodayCount = BnContent::where('created_at', '>=', $today)
+            ->where('created_at', '<', $today->copy()->addDay())
+            ->count();
         $totalTagCount = Tag::query()->where('status', StatusEnum::ACTIVE->value)->count();
         $totalPhotoAlbumCount = PhotoAlbum::query()->where('status', StatusEnum::ACTIVE->value)->count();
         $totalVideoCount = Video::query()->where('status', StatusEnum::ACTIVE->value)->count();
 
-        return view('admin.dashboard.index', [
+        return [
             'totalContentCount' => $totalContentCount,
             'totalCategoryCount' => $totalCategoryCount,
             'totalSubCategoryCount' => $totalSubCategoryCount,
@@ -41,7 +54,7 @@ class AdminController extends Controller
             'totalTagCount' => $totalTagCount,
             'totalPhotoAlbumCount' => $totalPhotoAlbumCount,
             'totalVideoCount' => $totalVideoCount,
-        ]);
+        ];
     }
 
     /**
