@@ -48,7 +48,7 @@ class BnContentController extends Controller
             BnContent::where('show_content', 1)->lockForUpdate()->findOrFail($id);
             $hit = DB::table('bn_total_hits')->where('bn_content_id', $id)->first();
             if ($hit) {
-                DB::table('bn_total_hits')->where('id', $hit->id)->increment('total_hits');
+                DB::table('bn_total_hits')->where('bn_content_id', $id)->limit(1)->increment('total_hits');
             } else {
                 DB::table('bn_total_hits')->insert(['bn_content_id' => $id, 'total_hits' => 1]);
             }
