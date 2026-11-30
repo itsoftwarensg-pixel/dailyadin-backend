@@ -73,8 +73,8 @@ Route::prefix('/dashboard')->middleware('restrict_admin_domain')->group(function
             Route::get('uneditable-list', [BnContentController::class, 'uneditableList'])->name('uneditableList');
             Route::post('{bn_content}/cancel-editable', [BnContentController::class, 'cancelEditing'])->name('cancelEditing');
 
-            // Only SuperAdmin and SeniorSubEditor can Publish/Unpublish the content
-            Route::middleware('role:1,6')->group(function () {
+            // Admin, Desk and Senior Sub Editor can publish or unpublish content.
+            Route::middleware('role:1,2,6')->group(function () {
                 Route::post('{id}/toggle-status', [BnContentController::class, 'toggleContentStatus'])->name('bn-content.toggle-status'); // Publish = 1, Unpublish = 2
             });
 

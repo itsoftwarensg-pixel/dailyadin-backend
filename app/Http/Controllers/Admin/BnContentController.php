@@ -165,8 +165,8 @@ class BnContentController extends Controller
         $bnContent->bg_image_caption            = $request->bg_image_caption;
         $bnContent->sound_path                  = $request->sound_path;
         $bnContent->video_path                  = $request->video_path;
-        // Only existing Admin (1) and Senior Sub Editor (6) roles may publish.
-        $bnContent->show_content                = auth()->user()->hasRole(1, 6) ? $request->show_content : StatusEnum::INACTIVE->value;
+        // Admin, Desk and Senior Sub Editor can choose the publication status.
+        $bnContent->show_content                = auth()->user()->hasRole(1, 2, 6) ? $request->show_content : StatusEnum::INACTIVE->value;
         $bnContent->show_in_scroll              = $request->show_in_scroll;
         $bnContent->show_in_latest              = $request->show_in_latest;
         $bnContent->show_in_mobile              = $request->show_in_mobile;
@@ -297,7 +297,7 @@ class BnContentController extends Controller
         $bnContent->bg_image_caption            = $request->bg_image_caption;
         $bnContent->sound_path                  = $request->sound_path;
         $bnContent->video_path                  = $request->video_path;
-        $bnContent->show_content                = auth()->user()->hasRole(1, 6) ? $request->show_content : $bnContent->show_content;
+        $bnContent->show_content                = auth()->user()->hasRole(1, 2, 6) ? $request->show_content : $bnContent->show_content;
         $bnContent->show_in_scroll              = $request->show_in_scroll;
         $bnContent->show_in_latest              = $request->show_in_latest;
         $bnContent->show_in_mobile              = $request->show_in_mobile;

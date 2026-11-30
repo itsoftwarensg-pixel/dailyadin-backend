@@ -198,8 +198,8 @@
                                                             Edit
                                                         </a>
 
-                                                        {{-- Only for 1=Admin, 6=Senior_Sub_Editor --}}
-                                                        @if ((auth()->user()->role_id == 1) || (auth()->user()->role_id == 6))
+                                                        {{-- Admin, Desk and Senior Sub Editor --}}
+                                                        @if (auth()->user()->hasRole(1, 2, 6))
                                                             <button
                                                                 class="btn btn-block btn-flat btn-xs toggle-status {{ $bnContent->show_content == 1 ? 'btn-danger' : 'btn-success' }}"
                                                                 data-id="{{ $bnContent->id }}"
