@@ -42,6 +42,12 @@ class HtmlSanitizer
             foreach (iterator_to_array($child->attributes) as $attribute) {
                 $name = strtolower($attribute->name);
                 $value = trim($attribute->value);
+                if ($name === 'style') {
+                    $safeStyle = $this->safeColorStyle($value);
+                    if ($safeStyle === '') $child->removeAttribute($attribute->name);
+                    else $child->setAttribute('style', $safeStyle);
+                    continue;
+                }
                 if (!in_array($name, self::ALLOWED_ATTRIBUTES, true)
                     || str_starts_with($name, 'on')
                     || (($name === 'href' || $name === 'src') && !$this->isSafeUrl($value, $name === 'src'))) {
@@ -53,6 +59,20 @@ class HtmlSanitizer
             }
             $this->sanitizeChildren($child);
         }
+    }
+
+    private function safeColorStyle(string $style): string
+    {
+        $safe = [];
+        foreach (explode(';', $style) as $declaration) {
+            if (!preg_match('/^\s*(color|background-color)\s*:\s*(.*?)\s*$/i', $declaration, $matches)) continue;
+            $value = strtolower(trim($matches[2]));
+            if (!preg_match('/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/', $value)
+                && !preg_match('/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0(?:\.\d+)?|1(?:\.0+)?))?\s*\)$/', $value)
+                && !preg_match('/^[a-z]{1,20}$/', $value)) continue;
+            $safe[$matches[1]] = $value;
+        }
+        return implode('; ', array_map(fn ($property, $value) => "$property: $value", array_keys($safe), $safe));
     }
 
     private function isSafeUrl(string $url, bool $isImage): bool

@@ -31,4 +31,13 @@ class HtmlSanitizerTest extends TestCase
         $this->assertStringContainsString('href="https://dailyadin.com"', $html);
         $this->assertStringContainsString('rel="noopener noreferrer"', $html);
     }
+
+    public function test_it_preserves_editor_colors_without_executable_css(): void
+    {
+        $html = (new HtmlSanitizer())->sanitize('<p><span style="color: #ff0000; background-color: rgb(255, 255, 0); background-image: url(javascript:alert(1)); position: fixed">রঙিন সংবাদ</span></p>');
+        $this->assertStringContainsString('color: #ff0000', $html);
+        $this->assertStringContainsString('background-color: rgb(255, 255, 0)', $html);
+        $this->assertStringNotContainsString('background-image', $html);
+        $this->assertStringNotContainsString('position:', $html);
+    }
 }
