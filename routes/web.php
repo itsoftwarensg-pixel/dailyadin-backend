@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ElectionController;
+use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\RamadanTimeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\TagController;
@@ -49,6 +50,15 @@ Route::prefix('/admin')->middleware('restrict_admin_domain')->group(function () 
 Route::prefix('/dashboard')->middleware('restrict_admin_domain')->group(function () {
     Route::middleware(['auth', 'active_user'])->group(function () {
         Route::get('/', [AdminController::class, 'dashboard'])->name('adminDashboard');
+        Route::middleware('role:1')->group(function () {
+            Route::get('team', [TeamController::class, 'index'])->name('team.index');
+            Route::post('team/departments', [TeamController::class, 'saveDepartment'])->name('team.departments.store');
+            Route::put('team/departments/{department}', [TeamController::class, 'saveDepartment'])->name('team.departments.update');
+            Route::delete('team/departments/{department}', [TeamController::class, 'deleteDepartment'])->name('team.departments.destroy');
+            Route::post('team/members', [TeamController::class, 'saveMember'])->name('team.members.store');
+            Route::put('team/members/{member}', [TeamController::class, 'saveMember'])->name('team.members.update');
+            Route::delete('team/members/{member}', [TeamController::class, 'deleteMember'])->name('team.members.destroy');
+        });
 
         // Only SuperAdmin can access the following routes
         Route::middleware('role:1')->group(function () {

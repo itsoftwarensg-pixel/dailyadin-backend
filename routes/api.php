@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\API\ElectionController;
+use App\Http\Controllers\API\TeamController;
 use App\Http\Controllers\API\MenuController;
 use App\Http\Controllers\API\RamadanTimeController;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ use App\Http\Controllers\API\TagController;
 use App\Http\Controllers\API\WriterController;
 
 Route::prefix('v1')->middleware('restrict_domain')->group(function () {
+    Route::get('/team', [TeamController::class, 'index']);
     // Used by uptime monitoring. It verifies that both Laravel and MySQL are available.
     Route::get('/health', function () {
         DB::select('select 1');
