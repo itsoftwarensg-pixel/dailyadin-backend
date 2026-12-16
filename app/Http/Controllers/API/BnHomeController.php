@@ -353,6 +353,8 @@ class BnHomeController extends Controller
     {
         $types = $request->include ? explode(',', $request->include) : ['latest', 'popular'];
         $data = [];
+        $data = Cache::flexible('latest_popular_'.implode('_', $types), [60, 300], function () use ($types) {
+            $data = [];
 
         if (in_array('latest', $types)) {
             $data['recent'] = $this->getRecentContents();
@@ -362,6 +364,8 @@ class BnHomeController extends Controller
             $data['popular'] = $this->getPopularContents();
         }
 
+            return $data;
+        });
         return response()->json([
             'success' => true,
             'data'    => $data

@@ -113,7 +113,7 @@
                                                 <td>{{ $key + 1 }}</td>
                                                 <td>
                                                     Category:&nbsp;<a
-                                                        href="{{ route('bn-content.index', ['category_id' => $bnContent->category->id]) }}">{{ $bnContent->category->name }}</a><br>
+                                                        href="{{ route('bn-content.index', ['category_id' => $bnContent->category?->id]) }}">{{ $bnContent->category?->name ?? "Category Not Found" }}</a><br>
                                                         @if(!empty($bnContent->secondary_categories))
                                                             Secondary Categories:
                                                             @foreach($bnContent->secondary_categories as $sec)
@@ -131,7 +131,7 @@
                                                 </td>
 
                                                 <td>
-                                                    <a href="{{ rtrim(config('app.frontend_url'), '/') . '/' . ($bnContent->category->alias ?? 'news') . '/' . $bnContent->id }}"
+                                                    <a href="{{ rtrim(config('app.frontend_url'), '/') . '/' . ($bnContent->category?->alias ?? 'news') . '/' . $bnContent->id }}"
                                                         target="_blank">
                                                         {{ $bnContent->heading }}
                                                     </a>

@@ -24,6 +24,6 @@ class MenuController extends Controller
         return response()->json([
             'success' => true,
             'data' => json_decode($menu->menuItems, true),
-        ]);
+        ])->header("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
     }
 }
