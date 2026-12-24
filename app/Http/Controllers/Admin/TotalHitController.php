@@ -22,7 +22,8 @@ class TotalHitController extends Controller
 
         // This is the fastest way to get total hits using raw+laravel mix sql query.
         // 385 ms - best.
-        $bnContents = BnContent::query()->with('category', 'subCategory', 'totalHits')
+        // Previously totalHits was eager loaded because the hits alias collided with the model accessor.
+        $bnContents = BnContent::query()->with('category', 'subCategory')
             ->leftJoin('bn_total_hits', 'bn_contents.id', '=', 'bn_total_hits.bn_content_id')
             ->select([
                 'bn_contents.id',
@@ -30,7 +31,7 @@ class TotalHitController extends Controller
                 'bn_contents.category_id',
                 'bn_contents.sub_category_id',
                 'bn_contents.created_at',
-                DB::raw('COALESCE(bn_total_hits.total_hits, 0) as hits')
+                DB::raw('COALESCE(bn_total_hits.total_hits, 0) as report_hits')
             ])
             // ✅ if last_7_days is true, filter contents from last 7 days
             ->when($last7days, function ($query) use ($last7days) {
@@ -39,7 +40,8 @@ class TotalHitController extends Controller
             ->when($searchCategory, function ($query, $searchCategory) {
                 $query->where('bn_contents.category_id', $searchCategory);
             })
-            ->orderByDesc('hits')
+            ->orderByDesc('report_hits')
+            ->orderByDesc('bn_contents.id')
             ->paginate(30)
             ->withQueryString();
 
