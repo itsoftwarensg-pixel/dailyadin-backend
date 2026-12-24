@@ -42,6 +42,19 @@ class BnContentController extends Controller
         return response()->noContent();
     }
 
+    public function recordShare($id)
+    {
+        $count = DB::transaction(function () use ($id) {
+            $content = BnContent::where('show_content', 1)->lockForUpdate()->findOrFail($id);
+            $count = (int) $content->share_count + 1;
+            BnContent::whereKey($id)->toBase()->update(['share_count' => $count]);
+
+            return $count;
+        });
+
+        return response()->json(['success' => true, 'data' => ['share_count' => $count]]);
+    }
+
     private function incrementView($id): void
     {
         DB::transaction(function () use ($id) {

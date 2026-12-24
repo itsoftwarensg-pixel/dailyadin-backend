@@ -26,6 +26,9 @@
                             <div style="display: flex; gap:10px; align-items: center">
                                 <form method="GET" action="{{ route('bnContentTopHitList') }}" id="categorySearchForm" class="form-inline">
                                     <div class="form-group">
+                                        @if (request()->filled('days'))
+                                            <input type="hidden" name="days" value="{{ request('days') }}">
+                                        @endif
                                         <select class="form-control" name="category_id" id="category" onchange="searchByCategory()">
                                             <option value="">All Category</option>
                                             @foreach ($categories as $key => $category)
@@ -41,6 +44,9 @@
                                 {{-- Filter by last 7days --}}
                                 <form action="{{ route('bnContentTopHitList') }}" method="GET">
                                     <input type="hidden" name="days" value="7">
+                                    @if (request()->filled('category_id'))
+                                        <input type="hidden" name="category_id" value="{{ request('category_id') }}">
+                                    @endif
                                     <button type="submit" class="btn btn-primary">Last 7 Days</button>
                                 </form>
                             </div>
@@ -64,10 +70,10 @@
                                         <tr>
                                             <td style="width: 70px"><span class="text-red">{{ $bnContent->id }}</span>
                                             </td>
-                                            <td>{{ $bnContent->category->name }}</td>
+                                            <td>{{ $bnContent->category?->name ?? 'N/A' }}</td>
                                             <td>{{ optional($bnContent->subCategory)->name ?? 'N/A' }}</td>
                                             <td>{{ $bnContent->heading }}</td>
-                                            <td>{{ $bnContent->hits ?? 0 }}</td>
+                                            <td>{{ $bnContent->report_hits }}</td>
                                             <td>
                                                 <strong
                                                     class="text-light-blue">{{ $bnContent->created_at? BengaliDateHelper::formatBengaliDateTime($bnContent->created_at) : ''}}</strong>
