@@ -10,7 +10,7 @@ class HomeVideoSection extends Model
         'heading',
         'embed_code',
         'type',
-        'is_live',
+        'is_live','position','live_url',
         'status',
     ];
 }

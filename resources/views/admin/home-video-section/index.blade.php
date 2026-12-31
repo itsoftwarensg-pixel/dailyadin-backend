@@ -79,7 +79,7 @@
                             </div>
                         </div>
 
-                        <div class="box-footer">
+                        <div class="form-group"><label>Video Section Position</label><select name="position" class="form-control"><option value="top" @selected(old('position', $video->position ?? 'default') == 'top')>Top (above lead news)</option><option value="after_lead" @selected(old('position', $video->position ?? 'default') == 'after_lead')>After lead news</option><option value="default" @selected(old('position', $video->position ?? 'default') == 'default')>Default (before National)</option><option value="bottom" @selected(old('position', $video->position ?? 'default') == 'bottom')>Bottom of homepage</option></select></div><div class="form-group"><label>Live Video URL (YouTube/Facebook)</label><input type="url" name="live_url" class="form-control" value="{{ $video->live_url ?? '' }}"></div><div class="box-footer">
                             <div class="text-right">
                                 <button type="submit" class="btn btn-warning"
                                     style="padding-left: 50px; padding-right: 50px;">Save Changes</button>

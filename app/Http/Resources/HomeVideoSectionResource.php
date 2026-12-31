@@ -42,7 +42,7 @@ class HomeVideoSectionResource extends JsonResource
             'embed_code'  => $this->embed_code,
             'video_id'    => $videoId,
             'type'        => $this->type == 1 ? 'youtube' : 'facebook',
-            'is_live'     => (int)$this->is_live === 1,
+            'position'=>$this->position??'default','live_url'=>$this->live_url,'is_live'     => (int)$this->is_live === 1,
             'status'      => (int)$this->status === 1,
             'created_at'  => $this->created_at,
             'updated_at'  => $this->updated_at,

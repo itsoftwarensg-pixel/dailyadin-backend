@@ -15,7 +15,8 @@ class HomeVideoSectionController extends Controller
     {
         $video = HomeVideoSection::firstOrNew(['id' => 1], [
             'type'    => 2, // Default Facebook
-            'is_live' => 2, // Default No
+                        'position' => 'default',
+            'live_url' => null,
             'status'  => 1, // Default Active
         ]);
 
@@ -33,6 +34,8 @@ class HomeVideoSectionController extends Controller
             'embed_code' => 'required',
             'type'       => 'required|integer',
             'is_live'    => 'required|integer',
+            'position' => 'nullable|string|max:50','live_url'=>'nullable|url|max:500',
+'live_url'=>'nullable|url|max:500',
         ]);
 
         HomeVideoSection::updateOrCreate(['id' => 1], $request->all());

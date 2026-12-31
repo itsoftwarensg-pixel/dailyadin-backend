@@ -53,7 +53,7 @@ class UserController extends Controller
      */
     public function create()
     {
-        $roles = Role::query()->whereNot('id', 1)->where([['status', StatusEnum::ACTIVE->value]])->get();
+        $roles = Role::query()->where([['status', StatusEnum::ACTIVE->value]])->get();
         return view('admin.user.create', [
             'roles' => $roles,
         ]);
@@ -68,7 +68,7 @@ class UserController extends Controller
             [
                 'name'          => 'required',
                 'email'         => 'required|email|unique:users', // TODO:: If user is removed by softDelete then email should be unique
-                'role_id'       => ['required', Rule::exists('roles', 'id')->where('status', StatusEnum::ACTIVE->value)->whereNot('id', 1)],
+                'role_id'       => ['required', Rule::exists('roles', 'id')->where('status', StatusEnum::ACTIVE->value)],
                 'password'      => 'required|confirmed|min:6',
                 'photo'         => 'image',
             ],
@@ -132,7 +132,7 @@ class UserController extends Controller
             [
                 'name'          => 'required',
                 'email'         => 'required|email|unique:users,email,' . $user->id,
-                'role_id'       => ['required', Rule::exists('roles', 'id')->where('status', StatusEnum::ACTIVE->value)->whereNot('id', 1)],
+                'role_id'       => ['required', Rule::exists('roles', 'id')->where('status', StatusEnum::ACTIVE->value)],
                 'password'      => $request->password ? 'confirmed|min:6' : '',
                 'photo'         => 'image',
                 'status'        => 'required',
